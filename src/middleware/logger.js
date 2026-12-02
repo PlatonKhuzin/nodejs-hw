@@ -1,7 +1,12 @@
 import pinoHttp from 'pino-http';
 
-export const logger = pinoHttp(
-  process.env.NODE_ENV === 'production'
+export const logger = pinoHttp({
+  redact: [
+    'req.headers.cookie',
+    'req.headers.authorization',
+    'res.headers["set-cookie"]',
+  ],
+  ...(process.env.NODE_ENV === 'production'
     ? {}
     : {
         transport: {
@@ -12,5 +17,5 @@ export const logger = pinoHttp(
             ignore: 'pid,hostname',
           },
         },
-      },
-);
+      }),
+});

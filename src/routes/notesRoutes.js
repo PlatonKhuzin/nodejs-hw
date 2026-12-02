@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { authenticate } from '../middleware/authenticate.js';
 import { celebrate, Segments } from 'celebrate';
 import {
   getAllNotesSchema,
@@ -18,6 +19,7 @@ const notesRoutes = Router();
 
 notesRoutes.get(
   '/notes',
+  authenticate,
   celebrate({
     [Segments.QUERY]: getAllNotesSchema,
   }),
@@ -26,6 +28,7 @@ notesRoutes.get(
 
 notesRoutes.get(
   '/notes/:noteId',
+  authenticate,
   celebrate({
     [Segments.PARAMS]: noteIdSchema,
   }),
@@ -34,6 +37,7 @@ notesRoutes.get(
 
 notesRoutes.post(
   '/notes',
+  authenticate,
   celebrate({
     [Segments.BODY]: createNoteSchema,
   }),
@@ -42,6 +46,7 @@ notesRoutes.post(
 
 notesRoutes.patch(
   '/notes/:noteId',
+  authenticate,
   celebrate({
     [Segments.PARAMS]: noteIdSchema,
     [Segments.BODY]: updateNoteSchema,
@@ -51,6 +56,7 @@ notesRoutes.patch(
 
 notesRoutes.delete(
   '/notes/:noteId',
+  authenticate,
   celebrate({
     [Segments.PARAMS]: noteIdSchema,
   }),
