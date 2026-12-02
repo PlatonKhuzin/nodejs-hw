@@ -10,7 +10,7 @@ export const registerUser = async (req, res) => {
   const existingUser = await User.findOne({ email });
 
   if (existingUser) {
-    throw createHttpError(409, 'Email in use');
+    throw createHttpError(400, 'Email in use');
   }
 
   const hashedPassword = await bcrypt.hash(password, 10);
@@ -20,7 +20,7 @@ export const registerUser = async (req, res) => {
     user = await User.create({ email, password: hashedPassword });
   } catch (error) {
     if (error.code === 11000) {
-      throw createHttpError(409, 'Email in use');
+      throw createHttpError(400, 'Email in use');
     }
     throw error;
   }
@@ -58,6 +58,16 @@ export const refreshUserSession = async (req, res) => {
   }
 
   if (session.refreshTokenValidUntil.getTime() <= Date.now()) {
+    await Session.deleteOne({ _id: sessionId, refreshToken });
+    const options = {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'none',
+      path: '/',
+    };
+    res.clearCookie('sessionId', options);
+    res.clearCookie('accessToken', options);
+    res.clearCookie('refreshToken', options);
     throw createHttpError(401, 'Session token expired');
   }
 
